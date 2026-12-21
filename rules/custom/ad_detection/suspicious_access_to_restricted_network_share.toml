@@ -1,0 +1,83 @@
+[metadata]
+creation_date = "2026/12/21"
+maturity = "development"
+updated_date = "2026/12/21"
+
+[rule]
+actions = []
+author = ["elastic"]
+description = """
+Detects access checks involving a sensitive document hosted within the restricted Project-Data network share. The
+activity may indicate potential data collection and requires investigation of the associated identity, source address,
+and authentication session.
+"""
+enabled = true
+exceptions_list = []
+false_positives = [
+    """
+    Authorized employees accessing sensitive documents, legitimate administrative activities, and approved automated
+    processes.
+    """,
+]
+filters = []
+from = "now-6m"
+index = [
+    "apm-*-transaction*",
+    "auditbeat-*",
+    "endgame-*",
+    "filebeat-*",
+    "logs-*",
+    "packetbeat-*",
+    "traces-apm*",
+    "winlogbeat-*",
+    "-*elastic-cloud-logs-*",
+]
+interval = "5m"
+language = "kuery"
+license = ""
+max_signals = 100
+name = "Suspicious Access to Restricted Network Share"
+note = "None"
+references = []
+related_integrations = []
+required_fields = []
+risk_score = 47
+risk_score_mapping = []
+rule_id = "e8055689-3957-4280-bc1f-ef0533bbf83e"
+setup = ""
+severity = "medium"
+severity_mapping = []
+tags = [
+    "OS: Windows ",
+    "Data Source: Windows Security",
+    "Tactic: Collection",
+    "Project: Active Directory Detection",
+]
+to = "now"
+type = "query"
+
+query = '''
+event.code : "5145" and
+winlog.channel : "Security" and
+winlog.event_data.ShareName : "*Project-Data" and
+winlog.event_data.RelativeTargetName : "Project-Report.txt"
+'''
+
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1039"
+name = "Data from Network Shared Drive"
+reference = "https://attack.mitre.org/techniques/T1039/"
+subtechnique = []
+
+
+[rule.threat.tactic]
+id = "TA0009"
+name = "Collection"
+reference = "https://attack.mitre.org/tactics/TA0009/"
+
+[rule.meta]
+kibana_siem_app_url = "http://10.77.77.20:5601/app/security"
+

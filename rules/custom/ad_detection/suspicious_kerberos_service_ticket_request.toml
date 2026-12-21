@@ -1,0 +1,80 @@
+[metadata]
+creation_date = "2026/12/21"
+maturity = "development"
+updated_date = "2026/12/21"
+
+[rule]
+actions = []
+author = ["Shahad"]
+description = """
+Detects Kerberos service ticket requests using RC4-HMAC encryption, which may indicate potential Kerberoasting activity.
+Legitimate legacy services may also generate this behavior and require contextual investigation.
+"""
+enabled = true
+exceptions_list = []
+false_positives = ["Legacy applications and services using RC4-HMAC for Kerberos authentication."]
+filters = []
+from = "now-6m"
+index = [
+    "apm-*-transaction*",
+    "auditbeat-*",
+    "endgame-*",
+    "filebeat-*",
+    "logs-*",
+    "packetbeat-*",
+    "traces-apm*",
+    "winlogbeat-*",
+    "-*elastic-cloud-logs-*",
+]
+interval = "5m"
+language = "kuery"
+license = ""
+max_signals = 100
+name = "Suspicious Kerberos Service Ticket Request"
+note = "None"
+references = []
+related_integrations = []
+required_fields = []
+risk_score = 47
+risk_score_mapping = []
+rule_id = "291829ac-5723-474c-bf48-b7314f3fed79"
+setup = ""
+severity = "medium"
+severity_mapping = []
+tags = [
+    " OS: Windows ",
+    "Data Source: Windows Security",
+    "Tactic: Credential Access",
+    "Project: Active Directory Detection",
+]
+to = "now"
+type = "query"
+
+query = '''
+event.code : "4769" and
+winlog.channel : "Security" and
+winlog.event_data.TicketEncryptionType : "0x17"
+'''
+
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1558"
+name = "Steal or Forge Kerberos Tickets"
+reference = "https://attack.mitre.org/techniques/T1558/"
+[[rule.threat.technique.subtechnique]]
+id = "T1558.003"
+name = "Kerberoasting"
+reference = "https://attack.mitre.org/techniques/T1558/003/"
+
+
+
+[rule.threat.tactic]
+id = "TA0006"
+name = "Credential Access"
+reference = "https://attack.mitre.org/tactics/TA0006/"
+
+[rule.meta]
+kibana_siem_app_url = "http://10.77.77.20:5601/app/security"
+

@@ -1,0 +1,76 @@
+[metadata]
+creation_date = "2026/12/21"
+maturity = "development"
+updated_date = "2026/12/21"
+
+[rule]
+actions = []
+author = ["shahad"]
+description = """
+Detects the execution of whoami.exe on Windows systems, which may indicate identity or permission group discovery. This
+activity may also occur during legitimate administrative operations and requires contextual investigation.
+"""
+enabled = true
+exceptions_list = []
+false_positives = ["Legitimate administrative activities, troubleshooting, and user identity verification."]
+filters = []
+from = "now-6m"
+index = [
+    "apm-*-transaction*",
+    "auditbeat-*",
+    "endgame-*",
+    "filebeat-*",
+    "packetbeat-*",
+    "traces-apm*",
+    "winlogbeat-*",
+    "-*elastic-cloud-logs-*",
+]
+interval = "5m"
+language = "kuery"
+license = ""
+max_signals = 100
+name = "Suspicious Identity Discovery"
+note = "None"
+references = []
+related_integrations = []
+required_fields = []
+risk_score = 21
+risk_score_mapping = []
+rule_id = "77391854-27c5-49d2-b111-a5b9ec3a2029"
+setup = ""
+severity = "low"
+severity_mapping = []
+tags = ["OS: Windows", "Data Source: Sysmon", "Tactic: Discovery", "Project: Active Directory Detection"]
+to = "now"
+type = "query"
+
+query = '''
+event.code : "1" and
+event.category : "process" and
+process.name : "whoami.exe"
+'''
+
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1033"
+name = "System Owner/User Discovery"
+reference = "https://attack.mitre.org/techniques/T1033/"
+subtechnique = []
+
+[[rule.threat.technique]]
+id = "T1069"
+name = "Permission Groups Discovery"
+reference = "https://attack.mitre.org/techniques/T1069/"
+subtechnique = []
+
+
+[rule.threat.tactic]
+id = "TA0007"
+name = "Discovery"
+reference = "https://attack.mitre.org/tactics/TA0007/"
+
+[rule.meta]
+kibana_siem_app_url = "http://10.77.77.20:5601/app/security"
+
