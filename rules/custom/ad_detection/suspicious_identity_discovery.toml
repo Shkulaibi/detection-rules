@@ -16,14 +16,7 @@ false_positives = ["Legitimate administrative activities, troubleshooting, and u
 filters = []
 from = "now-6m"
 index = [
-    "apm-*-transaction*",
-    "auditbeat-*",
-    "endgame-*",
-    "filebeat-*",
-    "packetbeat-*",
-    "traces-apm*",
-    "winlogbeat-*",
-    "-*elastic-cloud-logs-*",
+    "logs-windows.sysmon_operational-*",
 ]
 interval = "5m"
 language = "kuery"
