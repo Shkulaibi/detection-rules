@@ -59,7 +59,7 @@ type = "query"
 query = '''
 event.code : "5145" and
 winlog.channel : "Security" and
-winlog.event_data.ShareName : "*Project-Data and
+winlog.event_data.ShareName : *Project-Data and
 winlog.event_data.RelativeTargetName : "Project-Report.txt"
 '''
 
