@@ -1,0 +1,98 @@
+[metadata]
+creation_date = "2026/12/25"
+maturity = "development"
+updated_date = "2026/12/25"
+
+[rule]
+actions = []
+author = ["Shahad"]
+description = """
+Detects successful Kerberos Ticket Granting Ticket (TGT) requests without pre-authentication.
+This activity may indicate an attempt to perform AS-REP Roasting against Active Directory accounts
+with Kerberos pre-authentication disabled. Analysts should investigate the originating source,
+affected account, encryption type, and subsequent authentication activity to determine
+whether the request is associated with credential access or legitimate authentication.
+"""
+enabled = true
+exceptions_list = []
+false_positives = [
+    "Legitimate Kerberos authentication involving accounts configured with pre-authentication disabled for legacy application compatibility or approved operational requirements.",
+]
+filters = []
+from = "now-6m"
+index = ["logs-system.security-*"]
+interval = "5m"
+language = "kuery"
+license = ""
+max_signals = 100
+name = "Potential AS-REP Roasting Activity"
+note = """
+## Investigation Guide
+
+- Identify the affected account and originating source IP address.
+- Review the Kerberos pre-authentication type, ticket encryption type, and request status.
+- Verify whether the affected account is configured with Kerberos pre-authentication disabled.
+- Review historical authentication activity associated with the account.
+- Correlate the event with subsequent Kerberos service ticket requests (Event ID 4769) and successful logons (Event ID 4624).
+- Determine whether the activity is associated with an approved operational requirement or potential credential access.
+- Do not treat a matching event alone as confirmation of credential recovery or account compromise.
+"""
+references = [
+    "https://attack.mitre.org/techniques/T1558/004/",
+    "https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4768",
+]
+related_integrations = []
+required_fields = [
+    {name = "event.code", type = "keyword", ecs = true},
+    {name = "event.outcome", type = "keyword", ecs = true},
+    {name = "winlog.event_data.PreAuthType", type = "keyword", ecs = false},
+]
+risk_score = 47
+risk_score_mapping = []
+rule_id = "e5a3e732-42f6-4b3e-8c11-029efa84886f"
+setup = """
+Collect Windows Security event logs from Active Directory Domain Controllers.
+Enable successful Kerberos Authentication Service auditing.
+Verify that Event ID 4768 and the required event fields are available in Elasticsearch.
+"""
+severity = "medium"
+severity_mapping = []
+tags = [
+    "Domain: Endpoint",
+    "OS: Windows",
+    "Use Case: Threat Detection",
+    "Tactic: Credential Access",
+    "Data Source: Active Directory",
+    "Data Source: Windows Security Event Logs",
+    "Technique: AS-REP Roasting",
+    "Project: Active Directory Detection",
+]
+to = "now"
+type = "query"
+
+query = '''
+event.code: "4768" and
+event.outcome: "success" and
+winlog.event_data.PreAuthType: "0"
+'''
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+
+[[rule.threat.technique]]
+id = "T1558"
+name = "Steal or Forge Kerberos Tickets"
+reference = "https://attack.mitre.org/techniques/T1558/"
+
+[[rule.threat.technique.subtechnique]]
+id = "T1558.004"
+name = "AS-REP Roasting"
+reference = "https://attack.mitre.org/techniques/T1558/004/"
+
+[rule.threat.tactic]
+id = "TA0006"
+name = "Credential Access"
+reference = "https://attack.mitre.org/tactics/TA0006/"
+
+[rule.meta]
+kibana_siem_app_url = "http://10.77.77.20:5601/app/security"
